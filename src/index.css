@@ -1,0 +1,312 @@
+@import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Leaflet popup & tooltip fixes */
+.leaflet-popup-content-wrapper {
+  border-radius: 10px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+}
+.leaflet-popup-content {
+  margin: 10px 14px !important;
+  line-height: 1.5 !important;
+}
+.leaflet-tooltip {
+  font-size: 13px !important;
+  border-radius: 6px !important;
+  padding: 4px 10px !important;
+}
+.leaflet-container {
+  z-index: 0;
+}
+
+/* ── Mapbox GL — popups ODG ───────────────────────────────────────── */
+.mapboxgl-popup-content {
+  background: #ffffff !important;
+  color: #111827 !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22) !important;
+  overflow: hidden;
+}
+.mapboxgl-popup-tip {
+  border-top-color: #ffffff !important;
+}
+/* Popup ODG : classe spécifique */
+.odg-popup .mapboxgl-popup-content {
+  border-radius: 10px !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.28) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+/* S'assurer que rien du thème dark ne s'infiltre dans le popup */
+.mapboxgl-popup * {
+  box-sizing: border-box;
+}
+
+@layer base {
+  :root {
+    --background: 222 47% 8%;
+    --foreground: 210 20% 96%;
+
+    --card: 222 38% 11%;
+    --card-foreground: 210 20% 96%;
+
+    --popover: 222 38% 10%;
+    --popover-foreground: 210 20% 96%;
+
+    --primary: 34 89% 46%;
+    --primary-foreground: 210 20% 98%;
+
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 20% 96%;
+
+    --muted: 218 25% 14%;
+    --muted-foreground: 215 14% 72%;
+
+    --accent: 24 95% 48%;
+    --accent-foreground: 210 20% 98%;
+
+    --destructive: 0 72% 52%;
+    --destructive-foreground: 210 20% 96%;
+
+    --border: 217 28% 18%;
+    --input: 217 28% 18%;
+    --ring: 34 89% 46%;
+
+    --radius: 1rem;
+
+    --mining-gold: 34 89% 46%;
+    --mining-copper: 24 95% 48%;
+    --mining-iron: 220 20% 20%;
+    --mining-diamond: 210 18% 78%;
+    --mining-emerald: 158 64% 46%;
+
+    --gradient-mining: linear-gradient(135deg, hsl(var(--mining-gold)) 0%, hsl(var(--mining-copper)) 100%);
+    --gradient-earth: linear-gradient(180deg, hsl(222 47% 8%) 0%, hsl(217 33% 12%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(222 47% 8%) 0%, hsl(218 40% 11%) 38%, hsl(29 100% 50% / 0.24) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(222 47% 9%) 0%, hsl(222 36% 7%) 100%);
+
+    --transition-smooth: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    --transition-spring: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+
+    --shadow-mining: 0 24px 60px -24px hsl(0 0% 0% / 0.55);
+    --shadow-glow: 0 0 0 1px hsl(var(--primary) / 0.1), 0 18px 50px -18px hsl(var(--primary) / 0.42);
+    --shadow-card: 0 18px 40px -24px hsl(0 0% 0% / 0.5);
+    --shadow-elevated: 0 28px 80px -32px hsl(0 0% 0% / 0.7);
+
+    --sidebar-background: 222 42% 9%;
+    --sidebar-foreground: 210 20% 96%;
+    --sidebar-primary: 34 89% 46%;
+    --sidebar-primary-foreground: 210 20% 98%;
+    --sidebar-accent: 217 28% 16%;
+    --sidebar-accent-foreground: 210 20% 96%;
+    --sidebar-border: 217 28% 18%;
+    --sidebar-ring: 36 100% 50%;
+  }
+
+  .light {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 29 100% 48%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 38%;
+    --accent: 36 100% 50%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 72% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 29 100% 48%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    width: 100%;
+    height: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    background-image:
+      radial-gradient(circle at top left, hsl(var(--primary) / 0.14), transparent 28%),
+      radial-gradient(circle at top right, hsl(var(--accent) / 0.1), transparent 24%),
+      linear-gradient(180deg, hsl(222 47% 9%) 0%, hsl(222 50% 7%) 100%);
+    background-attachment: fixed;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.24);
+    color: hsl(var(--foreground));
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .surface-panel {
+    @apply border border-border/80 bg-card/88 backdrop-blur-xl shadow-card;
+  }
+
+  .surface-panel-strong {
+    @apply border border-white/10 bg-card/95 backdrop-blur-2xl shadow-elevated;
+  }
+
+  .odg-hero-shell {
+    @apply relative isolate w-full overflow-hidden;
+    min-height: 400px;
+    height: min(45vw, 560px);
+    max-height: 560px;
+  }
+
+  .odg-hero-image {
+    @apply absolute inset-0 h-full w-full object-cover object-center;
+    filter: saturate(0.9) contrast(1.02);
+    transform: scale(1.03);
+  }
+
+  .odg-hero-overlay {
+    @apply absolute inset-0 z-10;
+    background: linear-gradient(90deg, rgba(5, 12, 28, 0.88), rgba(5, 12, 28, 0.55), rgba(5, 12, 28, 0.25));
+  }
+
+  .odg-hero-pattern {
+    @apply absolute inset-0 z-10 opacity-35;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(201, 168, 76, 0.18) 0, rgba(201, 168, 76, 0) 38%),
+      repeating-linear-gradient(0deg, rgba(201, 168, 76, 0.04) 0, rgba(201, 168, 76, 0.04) 1px, transparent 1px, transparent 22px),
+      repeating-linear-gradient(90deg, rgba(147, 172, 197, 0.03) 0, rgba(147, 172, 197, 0.03) 1px, transparent 1px, transparent 30px);
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  .odg-hero-content {
+    @apply relative z-20 mx-auto flex h-full w-full max-w-7xl flex-col items-start justify-center px-4 sm:px-6 lg:px-8;
+  }
+
+  .odg-hero-title {
+    @apply max-w-4xl text-4xl font-bold leading-tight text-[#F2F4F8] drop-shadow-xl sm:text-5xl lg:text-6xl;
+  }
+
+  .odg-hero-subtitle {
+    @apply mt-4 max-w-3xl text-lg leading-relaxed text-[#D0D8E3] sm:text-xl lg:text-2xl;
+  }
+}
+
+@layer utilities {
+  .text-gradient-mining {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(222 34% 10%);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, hsl(var(--primary) / 0.8), hsl(var(--accent) / 0.65));
+  border-radius: 999px;
+  border: 2px solid hsl(222 34% 10%);
+}
+
+@keyframes typing {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 24px hsl(var(--primary) / 0.18);
+  }
+
+  50% {
+    box-shadow: 0 0 42px hsl(var(--primary) / 0.34);
+  }
+}
+
+.animate-typing {
+  animation: typing 3s steps(40, end);
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 0.5s ease-out;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}

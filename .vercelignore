@@ -1,0 +1,11 @@
+node_modules
+.vscode
+.git
+*.log
+src/**/*.test.*
+.DS_Store
+coverage
+.idea
+
+# Optional: keep dist (Vercel will use build output from build step)
+#dist
